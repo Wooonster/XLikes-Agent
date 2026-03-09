@@ -1,0 +1,25 @@
+# Python
+__pycache__/
+*.py[cod]
+*.so
+.pytest_cache/
+
+# Virtualenv / local env
+xlike/
+.venv/
+.env
+
+# OS/editor
+.DS_Store
+.idea/
+.vscode/
+
+# Runtime artifacts and local data
+output/
+example/
+debug_screenshots/
+data/
+
+# Logs
+*.log
+nohup.out

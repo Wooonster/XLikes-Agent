@@ -1,0 +1,13 @@
+openai
+requests
+playwright
+playwright-stealth
+beautifulsoup4
+readability-lxml
+pypdf
+python-dotenv
+pandas
+tqdm
+pydantic
+mdutils
+pyyaml

@@ -14,8 +14,8 @@ class ClassifierAgent(BaseAgent):
     - category: Main category (e.g., "AI", "Engineering", "Design", "Business").
     - intent: One of ["read", "implement", "cite", "share"].
     - priority: One of ["P0", "P1", "P2"].
-    - content_type: One of ["tweet", "thread", "blog", "article", "paper", "video", "comment", "unknown"].
-    - ai_topics: Fine-grained AI technical topics for paper/article/blog only.
+    - content_type: One of ["tweet", "thread", "blog", "long_blog", "article", "paper", "video", "comment", "unknown"].
+    - ai_topics: Fine-grained AI technical topics for paper/long_blog/article/blog only.
       Use a subset of: ["LLM", "RAG", "Agent", "Prompt Engineering", "Fine-tuning",
       "Alignment", "Evaluation", "MLOps", "Inference Optimization", "Multimodal",
       "Vision", "Speech", "Data Engineering", "RL", "AI Product"].
@@ -24,8 +24,9 @@ class ClassifierAgent(BaseAgent):
     Consider the source URL and content length to help determine content_type.
     Rules:
     - Use "paper" for research papers, preprints, or academic-style publications.
+    - Use "long_blog" for long-form external blog/tutorial posts.
     - Use "article" for X Article content (e.g. x.com/.../articles/...).
-    - Use "blog" for shorter standard posts.
+    - Use "blog" for shorter standard external posts.
     - Use "thread" for multi-post X thread.
     - Use "comment" for replies/discussion comments.
     """
@@ -48,11 +49,7 @@ class ClassifierAgent(BaseAgent):
             item.content_type = self._safe_content_type(result.get("content_type", "unknown"))
             item.ai_topics = result.get("ai_topics", []) or []
 
-            # Legacy support: map deprecated long_blog to article.
-            if item.content_type == ContentType.LONG_BLOG:
-                item.content_type = ContentType.ARTICLE
-
-            if item.content_type not in {ContentType.PAPER, ContentType.BLOG, ContentType.ARTICLE}:
+            if item.content_type not in {ContentType.PAPER, ContentType.BLOG, ContentType.LONG_BLOG, ContentType.ARTICLE}:
                 item.ai_topics = []
             
         return item

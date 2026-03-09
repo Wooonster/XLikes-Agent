@@ -266,6 +266,18 @@ class BrowserIngester(BaseIngester):
             return False
         return item.liked_at.date() > until.date()
 
+    def _is_x_article_url(self, url: str | None) -> bool:
+        if not url:
+            return False
+        return (
+            ("x.com" in url or "twitter.com" in url)
+            and (
+                "/i/article/" in url
+                or "/i/articles/" in url
+                or "/articles/" in url
+            )
+        )
+
     def _is_logged_in(self, page: Page) -> bool:
         # Check for something only visible when logged in, e.g., Profile link or specific data-testid
         try:
@@ -486,7 +498,7 @@ class BrowserIngester(BaseIngester):
         
         # Classify Content Type
         content_type = ContentType.TWEET
-        if "/articles/" in full_url:
+        if self._is_x_article_url(full_url):
             content_type = ContentType.ARTICLE
         
         # 1. Check for Thread
@@ -519,7 +531,7 @@ class BrowserIngester(BaseIngester):
                             content_type = ContentType.PAPER
                         elif "youtube.com" in href or "youtu.be" in href:
                             content_type = ContentType.VIDEO
-                        elif ("x.com" in href or "twitter.com" in href) and "/articles/" in href:
+                        elif self._is_x_article_url(href):
                             content_type = ContentType.ARTICLE
                             full_url = href
                         elif "x.com" not in href and "twitter.com" not in href:

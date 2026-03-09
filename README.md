@@ -7,8 +7,8 @@ This project automates the process of collecting, processing, and organizing you
 - **Ingestion**: Fetches liked tweets via Twitter API (or uses mock data for testing).
 - **Extraction**: Fetches and extracts content from linked URLs (HTML, PDF).
 - **Analysis**: Uses LLM (via LM Studio) to classify content, generate summaries, and extract key takeaways.
-  - Coarse classification: `paper`, `article` (X Article), `blog`, `thread`, `comment`, etc.
-  - Fine AI taxonomy (for `paper/article/blog`): e.g. `LLM`, `RAG`, `Agent`, `MLOps`, `Evaluation`.
+  - Coarse classification: `paper`, `article` (X Article), `long_blog`, `blog`, `thread`, `comment`, etc.
+  - Fine AI taxonomy (for `paper/article/long_blog/blog`): e.g. `LLM`, `RAG`, `Agent`, `MLOps`, `Evaluation`.
 - **Knowledge Base**: Generates a Markdown-based knowledge base with:
   - Individual item files
   - Tag index

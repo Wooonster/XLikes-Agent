@@ -74,7 +74,7 @@ class TwitterApiIngester(BaseIngester):
                         content_type = ContentType.PAPER
                     elif "youtube.com" in expanded_url:
                         content_type = ContentType.VIDEO
-                    elif ("x.com" in expanded_url or "twitter.com" in expanded_url) and "/articles/" in expanded_url:
+                    elif self._is_x_article_url(expanded_url):
                         content_type = ContentType.ARTICLE
                     elif expanded_url != source_url:
                         content_type = ContentType.BLOG
@@ -103,3 +103,13 @@ class TwitterApiIngester(BaseIngester):
             print(f"Error fetching likes from Twitter API: {e}")
             
         return items
+
+    def _is_x_article_url(self, url: str) -> bool:
+        return (
+            ("x.com" in url or "twitter.com" in url)
+            and (
+                "/i/article/" in url
+                or "/i/articles/" in url
+                or "/articles/" in url
+            )
+        )

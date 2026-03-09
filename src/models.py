@@ -7,7 +7,6 @@ class ContentType(str, Enum):
     TWEET = "tweet"
     THREAD = "thread"
     BLOG = "blog"
-    # Legacy alias kept for backward compatibility.
     LONG_BLOG = "long_blog"
     ARTICLE = "article"
     PAPER = "paper"
@@ -63,7 +62,7 @@ class LikedItem(BaseModel):
     llm_summary: Optional[str] = None
     key_takeaways: List[str] = Field(default_factory=list)
     actionable_items: List[str] = Field(default_factory=list)
-    # Fine-grained AI taxonomy (for paper/article/blog).
+    # Fine-grained AI taxonomy (for paper/long_blog/article/blog).
     ai_topics: List[str] = Field(default_factory=list)
     
     class Config:

@@ -486,6 +486,8 @@ class BrowserIngester(BaseIngester):
         
         # Classify Content Type
         content_type = ContentType.TWEET
+        if "/articles/" in full_url:
+            content_type = ContentType.ARTICLE
         
         # 1. Check for Thread
         # Heuristic: Check if text indicates thread (e.g. "1/", "1/n")
@@ -516,7 +518,10 @@ class BrowserIngester(BaseIngester):
                         if "arxiv.org" in href or ".pdf" in href:
                             content_type = ContentType.PAPER
                         elif "youtube.com" in href or "youtu.be" in href:
-                             content_type = ContentType.VIDEO
+                            content_type = ContentType.VIDEO
+                        elif ("x.com" in href or "twitter.com" in href) and "/articles/" in href:
+                            content_type = ContentType.ARTICLE
+                            full_url = href
                         elif "x.com" not in href and "twitter.com" not in href:
                             content_type = ContentType.BLOG
                             # Use external link as the source URL for fetching content

@@ -74,6 +74,8 @@ class TwitterApiIngester(BaseIngester):
                         content_type = ContentType.PAPER
                     elif "youtube.com" in expanded_url:
                         content_type = ContentType.VIDEO
+                    elif ("x.com" in expanded_url or "twitter.com" in expanded_url) and "/articles/" in expanded_url:
+                        content_type = ContentType.ARTICLE
                     elif expanded_url != source_url:
                         content_type = ContentType.BLOG
 

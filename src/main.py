@@ -1,20 +1,12 @@
 import argparse
 import sys
 import logging
-from typing import List, Optional
+from typing import Optional
 from datetime import datetime
 from tqdm import tqdm
 
-from .ingest.mock import MockIngester
-from .ingest.twitter_api import TwitterApiIngester
-from .ingest.browser_ingest import BrowserIngester
-from .browser.fetcher import ContentFetcher
-from .parser.extractor import ContentExtractor
-from .agents.classifier import ClassifierAgent
-from .agents.summarizer import SummarizerAgent
-from .knowledge_base.writer import KnowledgeBaseWriter
-from .models import LikedItem
-from .utils import generate_content_id, normalize_url
+from .obsidian_sync import ObsidianSyncError, ObsidianSyncer
+from .utils import normalize_url
 
 # Configure logging
 logging.basicConfig(
@@ -45,9 +37,38 @@ def main():
     parser.add_argument("--api", action="store_true", help="Use Twitter API")
     parser.add_argument("--browser", action="store_true", help="Use Browser Automation (Playwright)")
     parser.add_argument("--visible", action="store_true", help="Run browser in visible mode")
+    parser.add_argument(
+        "--sync-obsidian",
+        action="store_true",
+        help="Sync generated markdown reports to Obsidian vault after processing",
+    )
+    parser.add_argument(
+        "--sync-only",
+        action="store_true",
+        help="Sync existing output markdown reports to Obsidian only (skip ingest/analyze)",
+    )
     args = parser.parse_args()
 
     logger.info("Starting X-Likes Agent System...")
+
+    if args.sync_only:
+        logger.info("Running sync-only mode for Obsidian...")
+        try:
+            ObsidianSyncer().run()
+            logger.info("Done!")
+            return
+        except ObsidianSyncError as e:
+            logger.error(f"Obsidian sync failed: {e}")
+            sys.exit(1)
+
+    from .ingest.mock import MockIngester
+    from .ingest.twitter_api import TwitterApiIngester
+    from .ingest.browser_ingest import BrowserIngester
+    from .browser.fetcher import ContentFetcher
+    from .parser.extractor import ContentExtractor
+    from .agents.classifier import ClassifierAgent
+    from .agents.summarizer import SummarizerAgent
+    from .knowledge_base.writer import KnowledgeBaseWriter
 
     # 1. Initialize Components
     if args.api:
@@ -126,6 +147,13 @@ def main():
             # LLM Analysis
             logger.info("Running LLM classification...")
             item = classifier.run(item)
+
+            if item.should_ignore:
+                logger.info(
+                    f"Skipping ignored item {item.id} "
+                    f"(reason={item.ignore_reason or item.post_subtype or 'n/a'})"
+                )
+                continue
             
             logger.info("Running LLM summarization...")
             item = summarizer.run(item)
@@ -143,6 +171,14 @@ def main():
     if processed_items:
         logger.info("Updating indices...")
         writer.update_indices(processed_items)
+
+    if args.sync_obsidian:
+        logger.info("Syncing markdown output to Obsidian...")
+        try:
+            ObsidianSyncer().run()
+        except ObsidianSyncError as e:
+            logger.error(f"Obsidian sync failed: {e}")
+            sys.exit(1)
         
     logger.info("Done!")
 

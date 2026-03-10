@@ -91,7 +91,28 @@ HEADLESS=false \
 If your daily profile is not `Default`, set `CHROME_PROFILE_DIR` to `Profile 1` / `Profile 2`, etc.
 
 ### Optional: CDP Mode
-If direct profile mode conflicts with a running Chrome process, start a CDP-enabled Chrome and connect:
+If direct profile mode conflicts with Chrome locks or startup errors, use CDP mode.
+
+Practical setup tested on 2026-03-10:
+
+```bash
+# 1) Prepare a reusable profile clone (one-time or occasional refresh)
+mkdir -p /tmp/chrome_cdp_userdata
+rsync -a --delete "$HOME/Library/Application Support/Google/Chrome/Default" /tmp/chrome_cdp_userdata/
+cp "$HOME/Library/Application Support/Google/Chrome/Local State" /tmp/chrome_cdp_userdata/Local\ State
+
+# 2) Start real Chrome with CDP
+open -na "Google Chrome" --args \
+  --remote-debugging-port=9222 \
+  --user-data-dir=/tmp/chrome_cdp_userdata \
+  --profile-directory=Default
+
+# 3) Run x-likes via CDP for a date range
+CHROME_CDP_URL='http://127.0.0.1:9222' PROXY_URL='' HEADLESS=false \
+./start.sh --browser --all --since 2026-03-09 --until 2026-03-10
+```
+
+Legacy direct-CDP command (may fail on newer Chrome builds when using default profile dir directly):
 ```bash
 "/Applications/Google Chrome.app/Contents/MacOS/Google Chrome" \
   --remote-debugging-port=9222 \
@@ -100,6 +121,18 @@ If direct profile mode conflicts with a running Chrome process, start a CDP-enab
 
 CHROME_CDP_URL="http://127.0.0.1:9222" ./start.sh --browser --visible --limit 10
 ```
+
+### Current Run Status (2026-03-10, Post/Article validation)
+
+- Range tested: `2026-03-09` to `2026-03-10`.
+- Ingestion + classification + summarization completed successfully in CDP mode.
+- 5 items were processed (all matched items were on `2026-03-09`).
+- Post/Article outputs were generated as expected:
+  - `article`: 1
+  - `post`: 4 (`release`: 1, `normal_post`: 3)
+- Example outputs:
+  - `output/items/2026/03/2026-03-09-gpt-oss-inference-from-scratch-2030893100181401958.md` (article with `Abstract`/`Keywords`)
+  - `output/items/2026/03/2026-03-09-2031120122619060445.md` (post release with `Release Info`)
 
 ### Options
 - `--limit N`: Number of items to process.

@@ -59,9 +59,22 @@ class LikedItem(BaseModel):
     category: Optional[str] = None
     intent: Intent = Intent.READ
     priority: Priority = Priority.P1
+    x_primary_type: Optional[str] = None  # "post" or "article"
+    post_subtype: Optional[str] = None  # normal_post/comment_or_reply/paper_or_project_reco/course_teaching/release
+    should_ignore: bool = False
+    ignore_reason: Optional[str] = None
     llm_summary: Optional[str] = None
+    abstract: Optional[str] = None
+    keywords: List[str] = Field(default_factory=list)
     key_takeaways: List[str] = Field(default_factory=list)
     actionable_items: List[str] = Field(default_factory=list)
+    paper_title: Optional[str] = None
+    paper_links: List[str] = Field(default_factory=list)
+    project_name: Optional[str] = None
+    project_url: Optional[str] = None
+    model_page_url: Optional[str] = None
+    technical_report_url: Optional[str] = None
+    repo_url: Optional[str] = None
     # Fine-grained AI taxonomy (for paper/long_blog/article/blog).
     ai_topics: List[str] = Field(default_factory=list)
     
